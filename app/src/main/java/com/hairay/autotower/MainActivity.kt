@@ -34,7 +34,9 @@ class MainActivity : AppCompatActivity() {
         binding.board.onManualPath = { preDragBoard, path ->
             recordedBoard = preDragBoard
             currentPath = path
-            binding.tvStatus.text = "已錄下手動路徑（${path.size - 1} 步），已自動配對拖曳前盤面，可按「存檔」保留供實機重播"
+            // auto-persist as the latest recording so the live game can replay it without a manual save
+            BoardStore.save(this, BoardStore.LATEST, preDragBoard, path)
+            binding.tvStatus.text = "已錄下手動路徑（${path.size - 1} 步），可直接用「④用錄影路徑轉珠」重播"
         }
 
         binding.sbSteps.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {

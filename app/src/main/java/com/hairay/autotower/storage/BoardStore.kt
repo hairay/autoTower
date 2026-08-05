@@ -9,6 +9,7 @@ object BoardStore {
 
     private const val DIR = "boards"
     const val RECOGNIZED = "__recognized__" // one-shot board transferred from recognition
+    const val LATEST = "__latest__"        // auto-updated by the latest manual recording
 
     private fun dir(ctx: Context): File = File(ctx.filesDir, DIR).apply { mkdirs() }
 
@@ -56,21 +57,11 @@ object BoardStore {
         }
     }
 
-    /** Name of the newest saved board that also has a recorded path (for replay in the game). */
-    fun newestWithPath(ctx: Context): String? {
-        val files = dir(ctx).listFiles { f -> f.isFile && f.name.endsWith(".board") } ?: return null
-        return files
-            .filterNot { it.nameWithoutExtension == RECOGNIZED }
-            .sortedByDescending { it.lastModified() }
-            .firstOrNull { loadPath(ctx, it.nameWithoutExtension) != null }
-            ?.nameWithoutExtension
-    }
-
     /** Saved board names (excludes the one-shot recognized transfer), sorted by newest first. */
     fun list(ctx: Context): List<String> {
         val files = dir(ctx).listFiles { f -> f.isFile && f.name.endsWith(".board") } ?: return emptyList()
         return files
-            .filterNot { it.nameWithoutExtension == RECOGNIZED }
+            .filterNot { it.nameWithoutExtension == RECOGNIZED || it.nameWithoutExtension == LATEST }
             .sortedByDescending { it.lastModified() }
             .map { it.nameWithoutExtension }
     }

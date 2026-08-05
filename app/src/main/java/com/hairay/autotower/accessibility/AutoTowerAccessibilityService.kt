@@ -383,21 +383,20 @@ class AutoTowerAccessibilityService : AccessibilityService() {
         recognizeView = null
     }
 
-    /** Replay the most recently saved manual drag path (recorded in the simulator) on the live board. */
+    /** Replay the most recent manual recording (auto-saved from the simulator) on the live board. */
     private fun playRecordedPath() {
         if (running) { toast("執行中，請稍候"); return }
         val ctx: Context = applicationContext
         val rect = Prefs.boardRect(ctx)
         if (rect == null) { toast("請先『① 框選盤面範圍』"); return }
-        val name = com.hairay.autotower.storage.BoardStore.newestWithPath(ctx)
-        val path = name?.let { com.hairay.autotower.storage.BoardStore.loadPath(ctx, it) }
+        val path = com.hairay.autotower.storage.BoardStore.loadPath(ctx, com.hairay.autotower.storage.BoardStore.LATEST)
         if (path == null || path.size < 2) {
-            toast("沒有錄影路徑：請先在模擬器手動轉珠後『存檔』")
+            toast("沒有錄影路徑：請先在模擬器手動轉珠（會自動錄下）")
             return
         }
         running = true
-        toast("重播錄影路徑「$name」（${path.size - 1} 步）")
-        android.util.Log.i("AutoTower", "playRecordedPath: $name path=$path")
+        toast("重播最新錄影路徑（${path.size - 1} 步）")
+        android.util.Log.i("AutoTower", "playRecordedPath (latest): path=$path")
         main.post {
             GesturePlayer.play(this, path, rect) { ok ->
                 toast(if (ok) "錄影路徑完成" else "手勢已取消")
