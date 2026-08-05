@@ -63,6 +63,14 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnSave.setOnClickListener { saveBoardDialog() }
         binding.btnLoad.setOnClickListener { loadBoardDialog() }
+        binding.btnRestore.setOnClickListener {
+            if (recordedBoard.size == com.hairay.autotower.model.BoardDef.SIZE) {
+                binding.board.setBoard(recordedBoard.copyOf())
+                binding.tvStatus.text = "已恢復原盤面（拖曳前狀態），可重新練習"
+            } else {
+                toast("尚無可恢復的盤面")
+            }
+        }
 
         // --- live automation ---
         binding.btnAccessibility.setOnClickListener {
