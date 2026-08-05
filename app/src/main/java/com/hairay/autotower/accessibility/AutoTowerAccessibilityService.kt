@@ -135,12 +135,20 @@ class AutoTowerAccessibilityService : AccessibilityService() {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         )
-        val v = CalibrationView(this) { rect ->
-            Prefs.setBoardRect(this, rect)
-            removeCalib()
-            toast("盤面已儲存，校正珠色中…")
-            main.postDelayed({ calibrateColors(rect) }, 300)
-        }
+        val initialRect = Prefs.boardRect(this)
+        val v = CalibrationView(
+            context = this,
+            initialRect = initialRect,
+            onSelected = { rect ->
+                Prefs.setBoardRect(this, rect)
+                removeCalib()
+                toast("盤面已儲存，校正珠色中…")
+                main.postDelayed({ calibrateColors(rect) }, 300)
+            },
+            onCancel = {
+                removeCalib()
+            }
+        )
         try { wm().addView(v, params); calib = v } catch (t: Throwable) {
             toast("校正失敗：${t.message}")
         }
