@@ -51,6 +51,14 @@ class BoardView @JvmOverloads constructor(
     private var dragX: Float = 0f
     private var dragY: Float = 0f
 
+    /** Records the cell sequence of the most recent MANUAL drag, plus the board as it was BEFORE
+     *  the drag started (so the path and board are a matching pair for later replay). */
+    private val manualPath = mutableListOf<Int>()
+    private var manualStartCells: IntArray? = null
+    var onManualPath: ((preDragBoard: IntArray, path: List<Int>) -> Unit)? = null
+    fun lastManual(): Pair<IntArray, List<Int>>? =
+        manualStartCells?.let { it to manualPath.toList() }
+
     private var inputEnabled: Boolean = true
     private var busy: Boolean = false
 
@@ -202,6 +210,9 @@ class BoardView @JvmOverloads constructor(
                     dragPos = idx
                     dragX = event.x
                     dragY = event.y
+                    manualStartCells = cells.copyOf() // board state BEFORE this drag
+                    manualPath.clear()
+                    manualPath.add(idx)
                     invalidate()
                     return true
                 }
@@ -215,6 +226,7 @@ class BoardView @JvmOverloads constructor(
                     if (target >= 0 && target != dragPos && isNeighbor(dragPos, target)) {
                         swap(dragPos, target)
                         dragPos = target
+                        manualPath.add(target)
                     }
                     invalidate()
                     return true
@@ -224,6 +236,10 @@ class BoardView @JvmOverloads constructor(
                 if (dragPos >= 0) {
                     dragPos = -1
                     invalidate()
+                    val startCells = manualStartCells
+                    if (startCells != null && manualPath.size >= 2) {
+                        onManualPath?.invoke(startCells, manualPath.toList())
+                    }
                     settle()
                     return true
                 }

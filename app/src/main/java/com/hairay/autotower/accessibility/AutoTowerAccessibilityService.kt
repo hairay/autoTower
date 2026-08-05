@@ -187,7 +187,8 @@ class AutoTowerAccessibilityService : AccessibilityService() {
         item("① 框選盤面範圍") { startCalibration() }
         item("② 建立珠子圖庫（推薦）") { startTemplateCapture() }
         item("③ 測試辨識結果") { testRecognition() }
-        item("④ 清除所有校正") {
+        item("④ 用錄影路徑轉珠") { playRecordedPath() }
+        item("⑤ 清除所有校正") {
             TemplateStore.clear(applicationContext)
             Prefs.clearRefs(applicationContext)
             toast("已清除珠子圖庫與珠色校正")
@@ -337,6 +338,23 @@ class AutoTowerAccessibilityService : AccessibilityService() {
                     main.post {
                         val view = RecognizeResultView(
                             this, board, cells, rect,
+                            onPractice = {
+                                com.hairay.autotower.storage.BoardStore.save(ctx, com.hairay.autotower.storage.BoardStore.RECOGNIZED, cells)
+                                removeRecognizeView()
+                                showFab()
+                                toast("已傳送到模擬器，請開啟 App 練習")
+                                try {
+                                    val intent = android.content.Intent(ctx, com.hairay.autotower.MainActivity::class.java)
+                                        .addFlags(
+                                            android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                                                android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                                        )
+                                    startActivity(intent)
+                                    android.util.Log.i("AutoTower", "practice: startActivity OK")
+                                } catch (t: Throwable) {
+                                    android.util.Log.e("AutoTower", "practice: startActivity failed", t)
+                                }
+                            },
                             onDismiss = { removeRecognizeView(); showFab() }
                         )
                         val params = WindowManager.LayoutParams(
@@ -363,6 +381,29 @@ class AutoTowerAccessibilityService : AccessibilityService() {
         val v = recognizeView ?: return
         try { wm().removeView(v) } catch (_: Throwable) {}
         recognizeView = null
+    }
+
+    /** Replay the most recently saved manual drag path (recorded in the simulator) on the live board. */
+    private fun playRecordedPath() {
+        if (running) { toast("執行中，請稍候"); return }
+        val ctx: Context = applicationContext
+        val rect = Prefs.boardRect(ctx)
+        if (rect == null) { toast("請先『① 框選盤面範圍』"); return }
+        val name = com.hairay.autotower.storage.BoardStore.newestWithPath(ctx)
+        val path = name?.let { com.hairay.autotower.storage.BoardStore.loadPath(ctx, it) }
+        if (path == null || path.size < 2) {
+            toast("沒有錄影路徑：請先在模擬器手動轉珠後『存檔』")
+            return
+        }
+        running = true
+        toast("重播錄影路徑「$name」（${path.size - 1} 步）")
+        android.util.Log.i("AutoTower", "playRecordedPath: $name path=$path")
+        main.post {
+            GesturePlayer.play(this, path, rect) { ok ->
+                toast(if (ok) "錄影路徑完成" else "手勢已取消")
+                running = false
+            }
+        }
     }
 
     private val executor by lazy { Executors.newSingleThreadExecutor() }

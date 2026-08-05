@@ -21,6 +21,7 @@ class RecognizeResultView(
     private val board: Bitmap,
     private val cells: IntArray,
     private val rect: RectF,
+    private val onPractice: () -> Unit,
     private val onDismiss: () -> Unit
 ) : View(context) {
 
@@ -39,10 +40,12 @@ class RecognizeResultView(
         color = Color.WHITE; textSize = 34f; setShadowLayer(4f, 0f, 0f, Color.BLACK)
     }
     private val btnPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF27AE60.toInt() }
+    private val practicePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF3498DB.toInt() }
     private val btnTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = 36f
+        color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = 34f
     }
     private val btnRect = RectF()
+    private val practiceRect = RectF()
     private var sx = 1f
     private var sy = 1f
     private var inited = false
@@ -51,14 +54,24 @@ class RecognizeResultView(
         super.onSizeChanged(w, h, oldw, oldh)
         sx = w.toFloat() / board.width.toFloat()
         sy = h.toFloat() / board.height.toFloat()
-        val bw = dp(170); val bh = dp(80)
-        btnRect.set((w - bw - dp(16)).toFloat(), (h - bh - dp(24)).toFloat(),
-            (w - dp(16)).toFloat(), (h - dp(24)).toFloat())
+        val margin = dp(16); val gap = dp(16); val bh = dp(80)
+        val bw = (w - margin * 2 - gap) / 2
+        val right = w - margin
+        val top = h - bh - dp(24)
+        val bottom = h - dp(24)
+        btnRect.set((right - bw).toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
+        practiceRect.set((right - bw * 2 - gap).toFloat(), top.toFloat(),
+            (right - bw - gap).toFloat(), bottom.toFloat())
         inited = true
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_UP && inited && btnRect.contains(e.x, e.y)) onDismiss()
+        if (e.actionMasked == MotionEvent.ACTION_UP && inited) {
+            when {
+                btnRect.contains(e.x, e.y) -> onDismiss()
+                practiceRect.contains(e.x, e.y) -> onPractice()
+            }
+        }
         return true
     }
 
@@ -101,6 +114,9 @@ class RecognizeResultView(
             bannerH / 2f - (headerText.descent() + headerText.ascent()) / 2f, headerText)
 
         if (inited) {
+            canvas.drawRoundRect(practiceRect, dp(14).toFloat(), dp(14).toFloat(), practicePaint)
+            canvas.drawText("→ 模擬器練習", practiceRect.centerX(),
+                practiceRect.centerY() - (btnTextPaint.descent() + btnTextPaint.ascent()) / 2f, btnTextPaint)
             canvas.drawRoundRect(btnRect, dp(14).toFloat(), dp(14).toFloat(), btnPaint)
             canvas.drawText("✓ 關閉", btnRect.centerX(),
                 btnRect.centerY() - (btnTextPaint.descent() + btnTextPaint.ascent()) / 2f, btnTextPaint)
