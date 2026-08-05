@@ -1,0 +1,19 @@
+# Build outputs
+build/
+app/build/
+.gradle/
+captures/
+.cxx/
+
+# Local configuration (machine-specific SDK path, etc.)
+local.properties
+
+# IntelliJ / Android Studio
+*.iml
+.idea/
+.run/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
