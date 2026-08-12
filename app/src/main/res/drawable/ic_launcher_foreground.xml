@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 水 -->
+    <path android:pathData="M34,44 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" android:fillColor="#FF3498DB" />
+    <!-- 火 -->
+    <path android:pathData="M54,44 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" android:fillColor="#FFE74C3C" />
+    <!-- 木 -->
+    <path android:pathData="M74,44 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" android:fillColor="#FF27AE60" />
+    <!-- 光 -->
+    <path android:pathData="M34,64 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" android:fillColor="#FFF1C40F" />
+    <!-- 暗 -->
+    <path android:pathData="M54,64 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" android:fillColor="#FF8E44AD" />
+    <!-- 心 -->
+    <path android:pathData="M74,64 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" android:fillColor="#FFEC407A" />
+</vector>

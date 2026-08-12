@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">AutoTower 自動轉珠</string>
+    <string name="accessibility_desc">AutoTower 自動轉珠服務：顯示懸浮按鈕，並在按下時擷取神魔之塔盤面、計算最佳路徑後自動拖曳轉珠。需要「手勢」權限。</string>
+</resources>
